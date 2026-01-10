@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-.PHONY: help run build test clean migrate-up migrate-down docker-up docker-down swag
-=======
-.PHONY: help run build test clean deps docker-up docker-down docker-logs docker-build docker-dev docker-prod
->>>>>>> 6776555d73dc37c23a37e5e272e9443203b26da8
+.PHONY: help run build test clean deps docker-up docker-down docker-logs docker-build docker-dev docker-prod swa
 
 help: ## Показать помощь
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
@@ -32,11 +28,9 @@ lint: ## Запустить линтер
 fmt: ## Форматировать код
 	go fmt ./...
 
-<<<<<<< HEAD
 swag: ## Сгенерировать Swagger документацию
 	swag init -g cmd/api/main.go -o docs
 
-=======
 # Docker команды для разработки
 docker-dev: ## Запустить только PostgreSQL для разработки
 	docker-compose -f docker-compose.dev.yml up -d
@@ -87,4 +81,3 @@ deploy: docker-build docker-prod docker-health ## Полное разверты�
 	@echo "✅ Развертывание завершено!"
 	@echo "Backend: http://localhost:8080"
 	@echo "Health: http://localhost:8080/health"
->>>>>>> 6776555d73dc37c23a37e5e272e9443203b26da8
