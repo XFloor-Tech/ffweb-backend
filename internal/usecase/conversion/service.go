@@ -2,6 +2,7 @@ package conversion
 
 import (
 	"context"
+	"time"
 
 	"github.com/ffweb/backend/internal/domain"
 	"github.com/ffweb/backend/internal/repository"
@@ -82,7 +83,11 @@ func (s *service) CancelTask(ctx context.Context, taskID uuid.UUID) error {
 		return ErrTaskCannotBeCancelled
 	}
 
-	return s.taskRepo.UpdateStatus(ctx, taskID, domain.TaskStatusCancelled)
+	// Устанавливаем статус отмены и время завершения
+	now := time.Now()
+	task.Status = domain.TaskStatusCancelled
+	task.CompletedAt = &now
+	return s.taskRepo.Update(ctx, task)
 }
 
 func (s *service) StartConversion(ctx context.Context, taskID uuid.UUID) error {
@@ -138,8 +143,10 @@ func (s *service) processConversion(ctx context.Context, task *domain.Task) {
 	})
 
 	if err != nil {
+		now := time.Now()
 		task.Status = domain.TaskStatusFailed
 		task.ErrorMessage = err.Error()
+		task.CompletedAt = &now
 		_ = s.taskRepo.Update(ctx, task)
 
 		s.eventBus.Publish(task.ID, domain.ProgressEvent{
@@ -152,9 +159,11 @@ func (s *service) processConversion(ctx context.Context, task *domain.Task) {
 	}
 
 	// Обновляем задачу с результатом
+	now := time.Now()
 	task.Status = domain.TaskStatusCompleted
 	task.Progress = 100
 	task.OutputFilePath = outputPath
+	task.CompletedAt = &now
 	_ = s.taskRepo.Update(ctx, task)
 
 	// Публикуем событие завершения

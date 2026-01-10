@@ -112,6 +112,7 @@ func main() {
 		cfg.Storage.OutputDir,
 		log,
 		cfg.Cleanup.IncompleteAfter,
+		cfg.Cleanup.CompletedAfter,
 	)
 
 	// Запускаем cleanup worker в фоне
@@ -119,8 +120,8 @@ func main() {
 	defer cleanupCancel()
 	
 	go cleanupService.StartCleanupWorker(cleanupCtx, cfg.Cleanup.Interval)
-	log.Infof("Cleanup worker запущен (интервал: %v, удалять незавершенные загрузки старше: %v)", 
-		cfg.Cleanup.Interval, cfg.Cleanup.IncompleteAfter)
+	log.Infof("Cleanup worker запущен (интервал: %v, незавершенные: >%v, завершенные: >%v)", 
+		cfg.Cleanup.Interval, cfg.Cleanup.IncompleteAfter, cfg.Cleanup.CompletedAfter)
 
 	// Настраиваем роутер
 	router := httpDelivery.NewRouter(

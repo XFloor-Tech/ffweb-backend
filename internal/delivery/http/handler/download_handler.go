@@ -2,6 +2,7 @@ package handler
 
 import (
 	"net/http"
+	"os"
 	"path/filepath"
 
 	"github.com/ffweb/backend/internal/infrastructure/storage"
@@ -52,6 +53,13 @@ func (h *DownloadHandler) Download(c *gin.Context) {
 		return
 	}
 
+	// Получаем информацию о файле для определения реального размера
+	fileInfo, err := os.Stat(task.OutputFilePath)
+	if err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Файл не найден"})
+		return
+	}
+
 	// Открываем файл для чтения
 	file, err := h.storage.OpenFile(task.OutputFilePath)
 	if err != nil {
@@ -69,7 +77,7 @@ func (h *DownloadHandler) Download(c *gin.Context) {
 	c.Header("Content-Disposition", "attachment; filename="+fileName)
 	c.Header("Content-Type", "application/octet-stream")
 
-	// Отправляем файл
-	c.DataFromReader(http.StatusOK, task.OutputFileSize, "application/octet-stream", file, nil)
+	// Отправляем файл с реальным размером из файловой системы
+	c.DataFromReader(http.StatusOK, fileInfo.Size(), "application/octet-stream", file, nil)
 }
 
