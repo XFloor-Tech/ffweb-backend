@@ -1,23 +1,100 @@
-version: '3.8'
+version: "3.8"
 
 services:
+  # База данных PostgreSQL
   postgres:
     image: postgres:15-alpine
     container_name: ffweb-postgres
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: ffweb
-      POSTGRES_PASSWORD: ffweb_password
-      POSTGRES_DB: ffweb_db
+      POSTGRES_USER: ${DB_USER:-ffweb}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-ffweb_password}
+      POSTGRES_DB: ${DB_NAME:-ffweb_db}
+      PGDATA: /var/lib/postgresql/data/pgdata
     ports:
-      - "5432:5432"
+      - "${DB_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    networks:
+      - ffweb-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ffweb"]
+      test:
+        ["CMD-SHELL", "pg_isready -U ${DB_USER:-ffweb} -d ${DB_NAME:-ffweb_db}"]
       interval: 10s
       timeout: 5s
       retries: 5
 
+  # Backend приложение
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ffweb-backend
+    restart: unless-stopped
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+    environment:
+      # Конфигурация сервера
+      SERVER_HOST: ${SERVER_HOST:-0.0.0.0}
+      SERVER_PORT: ${SERVER_PORT:-8080}
+
+      # Конфигурация базы данных
+      DB_HOST: postgres
+      DB_PORT: ${DB_PORT:-5432}
+      DB_USER: ${DB_USER:-ffweb}
+      DB_PASSWORD: ${DB_PASSWORD:-ffweb_password}
+      DB_NAME: ${DB_NAME:-ffweb_db}
+      DB_SSLMODE: ${DB_SSLMODE:-disable}
+
+      # Конфигурация хранилища
+      UPLOAD_DIR: ${UPLOAD_DIR:-/app/uploads}
+      OUTPUT_DIR: ${OUTPUT_DIR:-/app/outputs}
+      MAX_UPLOAD_SIZE: ${MAX_UPLOAD_SIZE:-2147483648}
+      CHUNK_SIZE: ${CHUNK_SIZE:-10485760}
+
+      # Конфигурация FFmpeg
+      FFMPEG_PATH: ${FFMPEG_PATH:-/usr/bin/ffmpeg}
+      FFMPEG_THREADS: ${FFMPEG_THREADS:-4}
+
+      # Общие настройки
+      ENV: ${ENV:-production}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+
+      # Настройки очистки
+      CLEANUP_INTERVAL: ${CLEANUP_INTERVAL:-1h}
+      CLEANUP_INCOMPLETE_AFTER: ${CLEANUP_INCOMPLETE_AFTER:-24h}
+      CLEANUP_COMPLETED_AFTER: ${CLEANUP_COMPLETED_AFTER:-168h}
+    volumes:
+      - upload_data:/app/uploads
+      - output_data:/app/outputs
+    networks:
+      - ffweb-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "wget",
+          "--no-verbose",
+          "--tries=1",
+          "--spider",
+          "http://localhost:8080/health",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+networks:
+  ffweb-network:
+    driver: bridge
+
 volumes:
   postgres_data:
-
+    driver: local
+  upload_data:
+    driver: local
+  output_data:
+    driver: local
