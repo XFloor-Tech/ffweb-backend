@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"strconv"
+	"time"
 
 	"github.com/joho/godotenv"
 )
@@ -15,6 +16,7 @@ type Config struct {
 	Storage  StorageConfig
 	FFmpeg   FFmpegConfig
 	App      AppConfig
+	Cleanup  CleanupConfig
 }
 
 // ServerConfig содержит конфигурацию сервера
@@ -53,6 +55,13 @@ type AppConfig struct {
 	LogLevel    string
 }
 
+// CleanupConfig содержит настройки очистки старых файлов
+type CleanupConfig struct {
+	Interval        time.Duration // Интервал запуска очистки
+	IncompleteAfter time.Duration // Удалять незавершенные загрузки старше
+	CompletedAfter  time.Duration // Удалять завершенные задачи старше
+}
+
 // Load загружает конфигурацию из переменных окружения
 func Load() (*Config, error) {
 	// Загружаем .env файл если он существует
@@ -84,6 +93,11 @@ func Load() (*Config, error) {
 		App: AppConfig{
 			Environment: getEnv("ENV", "development"),
 			LogLevel:    getEnv("LOG_LEVEL", "debug"),
+		},
+		Cleanup: CleanupConfig{
+			Interval:        getEnvDuration("CLEANUP_INTERVAL", time.Hour),                 // 1 час
+			IncompleteAfter: getEnvDuration("CLEANUP_INCOMPLETE_AFTER", 24*time.Hour),      // 24 часа
+			CompletedAfter:  getEnvDuration("CLEANUP_COMPLETED_AFTER", 7*24*time.Hour),     // 7 дней
 		},
 	}
 
@@ -123,3 +137,12 @@ func getEnvInt64(key string, defaultValue int64) int64 {
 	return defaultValue
 }
 
+// getEnvDuration получает переменную окружения как time.Duration
+func getEnvDuration(key string, defaultValue time.Duration) time.Duration {
+	if value := os.Getenv(key); value != "" {
+		if duration, err := time.ParseDuration(value); err == nil {
+			return duration
+		}
+	}
+	return defaultValue
+}

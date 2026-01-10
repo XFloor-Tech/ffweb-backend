@@ -14,6 +14,7 @@ import (
 	"github.com/ffweb/backend/internal/infrastructure/eventbus"
 	"github.com/ffweb/backend/internal/infrastructure/ffmpeg"
 	"github.com/ffweb/backend/internal/infrastructure/storage"
+	"github.com/ffweb/backend/internal/usecase/cleanup"
 	"github.com/ffweb/backend/internal/usecase/conversion"
 	"github.com/ffweb/backend/internal/usecase/upload"
 	"github.com/ffweb/backend/pkg/config"
@@ -103,6 +104,24 @@ func main() {
 	downloadHandler := handler.NewDownloadHandler(conversionService, localStorage)
 	log.Info("Handlers инициализированы")
 
+	// Инициализируем cleanup сервис
+	cleanupService := cleanup.NewService(
+		taskRepo,
+		chunkRepo,
+		cfg.Storage.UploadDir,
+		cfg.Storage.OutputDir,
+		log,
+		cfg.Cleanup.IncompleteAfter,
+	)
+
+	// Запускаем cleanup worker в фоне
+	cleanupCtx, cleanupCancel := context.WithCancel(context.Background())
+	defer cleanupCancel()
+	
+	go cleanupService.StartCleanupWorker(cleanupCtx, cfg.Cleanup.Interval)
+	log.Infof("Cleanup worker запущен (интервал: %v, удалять незавершенные загрузки старше: %v)", 
+		cfg.Cleanup.Interval, cfg.Cleanup.IncompleteAfter)
+
 	// Настраиваем роутер
 	router := httpDelivery.NewRouter(
 		uploadHandler,
@@ -143,6 +162,10 @@ func main() {
 	if err := srv.Shutdown(ctx); err != nil {
 		log.Errorf("Ошибка при остановке сервера: %v", err)
 	}
+
+	// Останавливаем cleanup worker
+	cleanupCancel()
+	log.Info("Cleanup worker остановлен")
 
 	// Закрываем event bus
 	eventBus.CloseAll()
