@@ -1,6 +1,9 @@
 package domain
 
 import (
+	"database/sql/driver"
+	"encoding/json"
+	"errors"
 	"time"
 
 	"github.com/google/uuid"
@@ -23,6 +26,25 @@ type ConversionFormat struct {
 	OutputFormat string            `json:"output_format"` // mp4, mp3, wav, etc.
 	Quality      string            `json:"quality"`       // low, medium, high
 	Options      map[string]string `json:"options"`       // Дополнительные опции FFmpeg
+}
+
+// Value реализует интерфейс driver.Valuer для сохранения в БД
+func (c ConversionFormat) Value() (driver.Value, error) {
+	return json.Marshal(c)
+}
+
+// Scan реализует интерфейс sql.Scanner для чтения из БД
+func (c *ConversionFormat) Scan(value interface{}) error {
+	if value == nil {
+		return nil
+	}
+
+	bytes, ok := value.([]byte)
+	if !ok {
+		return errors.New("не удалось преобразовать значение в []byte")
+	}
+
+	return json.Unmarshal(bytes, c)
 }
 
 // Task представляет задачу конвертации
