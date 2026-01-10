@@ -39,8 +39,6 @@ docker-dev-down: ## Остановить dev окружение
 docker-build: ## Собрать Docker образ
 	docker-compose build
 
-docker-up: docker-prod ## Запустить все сервисы (backend + postgres)
-
 docker-prod: ## Запустить production stack
 	docker-compose up -d
 
@@ -52,12 +50,6 @@ docker-restart: ## Перезапустить все сервисы
 
 docker-logs: ## Показать логи всех сервисов
 	docker-compose logs -f
-
-docker-logs-backend: ## Показать логи backend
-	docker-compose logs -f backend
-
-docker-logs-postgres: ## Показать логи postgres
-	docker-compose logs -f postgres
 
 docker-ps: ## Показать статус контейнеров
 	docker-compose ps
@@ -78,13 +70,6 @@ docker-restore-db: ## Восстановить базу данных (испол
 	fi
 	docker exec -i ffweb-postgres psql -U ffweb -d ffweb_db < $(FILE)
 
-# Утилиты
-docker-shell-backend: ## Открыть shell в backend контейнере
-	docker exec -it ffweb-backend sh
-
-docker-shell-postgres: ## Открыть psql в postgres контейнере
-	docker exec -it ffweb-postgres psql -U ffweb -d ffweb_db
-
 docker-health: ## Проверить health check
 	@curl -s http://localhost:8080/health | grep -q "ok" && echo "✅ Backend здоров" || echo "❌ Backend не отвечает"
 
@@ -93,35 +78,3 @@ deploy: docker-build docker-prod docker-health ## Полное разверты�
 	@echo "✅ Развертывание завершено!"
 	@echo "Backend: http://localhost:8080"
 	@echo "Health: http://localhost:8080/health"
-# Docker команды для разработки
-docker-dev: ## Запустить только PostgreSQL для разработки
-	docker-compose -f docker-compose.dev.yml up -d
-
-docker-dev-down: ## Остановить dev окружение
-	docker-compose -f docker-compose.dev.yml down
-
-# Docker команды для production
-docker-build: ## Собрать Docker образ
-	docker-compose build
-
-docker-up: ## Запустить все сервисы (backend + postgres)
-	docker-compose up -d
-
-docker-down: ## Остановить все Docker контейнеры
-	docker-compose down
-
-docker-logs: ## Показать логи всех сервисов
-	docker-compose logs -f
-
-docker-ps: ## Показать статус контейнеров
-	docker-compose ps
-
-docker-clean: ## Удалить контейнеры и volumes
-	docker-compose down -v
-
-docker-health: ## Проверить health check
-	@curl -s http://localhost:8080/health || echo "Backend не отвечает"
-
-deploy: docker-build docker-up ## Полное развертывание
-	@echo "✅ Развертывание завершено!"
-	@echo "Backend: http://localhost:8080"
