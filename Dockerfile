@@ -1,5 +1,5 @@
 # Многоступенчатая сборка для оптимизации размера образа
-FROM golang:1.23-alpine AS builder
+FROM golang:1.24-alpine AS builder
 
 # Устанавливаем необходимые инструменты для сборки
 RUN apk add --no-cache git make
