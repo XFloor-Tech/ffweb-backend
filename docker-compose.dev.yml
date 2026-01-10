@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  # База данных PostgreSQL для разработки
+  postgres:
+    image: postgres:15-alpine
+    container_name: ffweb-postgres-dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ffweb
+      POSTGRES_PASSWORD: ffweb_password
+      POSTGRES_DB: ffweb_db
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+    networks:
+      - ffweb-dev-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ffweb -d ffweb_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Adminer для управления БД (опционально)
+  adminer:
+    image: adminer:latest
+    container_name: ffweb-adminer
+    restart: unless-stopped
+    ports:
+      - "8081:8080"
+    networks:
+      - ffweb-dev-network
+    depends_on:
+      - postgres
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
+
+networks:
+  ffweb-dev-network:
+    driver: bridge
+
+volumes:
+  postgres_dev_data:
+    driver: local
