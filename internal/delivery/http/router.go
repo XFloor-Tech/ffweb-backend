@@ -38,6 +38,13 @@ func (r *Router) Setup() *gin.Engine {
 	router.Use(middleware.ErrorHandler())
 
 	// Health check
+	// @Summary Health check
+	// @Description Check if the API is running
+	// @Tags health
+	// @Accept json
+	// @Produce json
+	// @Success 200 {object} map[string]string
+	// @Router /health [get]
 	router.GET("/health", func(c *gin.Context) {
 		c.JSON(200, gin.H{"status": "ok"})
 	})

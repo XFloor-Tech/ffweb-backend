@@ -1,0 +1,432 @@
+basePath: /api
+definitions:
+  handler.CancelTaskResponse:
+    properties:
+      message:
+        example: Задача отменена
+        type: string
+    type: object
+  handler.CompleteUploadRequest:
+    properties:
+      file_name:
+        example: video.mov
+        type: string
+      output_format:
+        example: mp4
+        type: string
+      quality:
+        enum:
+        - low
+        - medium
+        - high
+        example: medium
+        type: string
+      task_id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      total_chunks:
+        minimum: 1
+        type: integer
+    required:
+    - file_name
+    - output_format
+    - quality
+    - task_id
+    - total_chunks
+    type: object
+  handler.CompleteUploadResponse:
+    properties:
+      message:
+        example: Загрузка завершена, начата конвертация
+        type: string
+      task_id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+    type: object
+  handler.ErrorResponse:
+    description: Error response message
+    properties:
+      error:
+        example: Файл не найден
+        type: string
+    type: object
+  handler.InitiateChunkedUploadRequest:
+    properties:
+      file_name:
+        example: video.mov
+        type: string
+      output_format:
+        example: mp4
+        type: string
+      quality:
+        enum:
+        - low
+        - medium
+        - high
+        example: medium
+        type: string
+      total_chunks:
+        minimum: 1
+        type: integer
+    required:
+    - file_name
+    - output_format
+    - quality
+    - total_chunks
+    type: object
+  handler.InitiateChunkedUploadResponse:
+    properties:
+      status:
+        example: uploading
+        type: string
+      task_id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      total_chunks:
+        type: integer
+    type: object
+  handler.Task:
+    description: Conversion task information
+    properties:
+      created_at:
+        example: "2024-01-10T12:00:00Z"
+        type: string
+      error:
+        example: ""
+        type: string
+      id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      input_file_path:
+        example: /uploads/video.mov
+        type: string
+      output_file_path:
+        example: /outputs/video.mp4
+        type: string
+      progress:
+        type: integer
+      status:
+        example: processing
+        type: string
+      updated_at:
+        example: "2024-01-10T12:05:00Z"
+        type: string
+    type: object
+  handler.UploadChunkResponse:
+    properties:
+      chunk_number:
+        type: integer
+      message:
+        example: Чанк загружен
+        type: string
+      total_chunks:
+        type: integer
+    type: object
+  handler.UploadResponse:
+    description: Response after successful file upload
+    properties:
+      status:
+        example: processing
+        type: string
+      task_id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact:
+    email: support@swagger.io
+    name: API Support
+    url: http://www.swagger.io/support
+  description: FFmpeg file conversion API with support for chunked uploads and real-time
+    progress tracking
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  termsOfService: http://swagger.io/terms/
+  title: FFWeb Backend API
+  version: "1.0"
+paths:
+  /api/download/{id}:
+    get:
+      consumes:
+      - application/json
+      description: Download the converted file when the conversion is complete
+      parameters:
+      - description: Task ID
+        example: '"550e8400-e29b-41d4-a716-446655440000"'
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/octet-stream
+      responses:
+        "200":
+          description: Converted file
+          schema:
+            type: file
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+      summary: Download converted file
+      tags:
+      - download
+  /api/events/{id}:
+    get:
+      consumes:
+      - application/json
+      description: Subscribe to Server-Sent Events for real-time task progress updates
+      parameters:
+      - description: Task ID
+        example: '"550e8400-e29b-41d4-a716-446655440000"'
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - text/event-stream
+      responses:
+        "200":
+          description: Event stream
+          schema:
+            type: string
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+      summary: Stream task events
+      tags:
+      - events
+  /api/task/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Cancel a running or pending conversion task
+      parameters:
+      - description: Task ID
+        example: '"550e8400-e29b-41d4-a716-446655440000"'
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler.CancelTaskResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+      summary: Cancel a task
+      tags:
+      - task
+    get:
+      consumes:
+      - application/json
+      description: Get the current status and progress of a conversion task
+      parameters:
+      - description: Task ID
+        example: '"550e8400-e29b-41d4-a716-446655440000"'
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler.Task'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+      summary: Get task status
+      tags:
+      - task
+  /api/upload:
+    post:
+      consumes:
+      - multipart/form-data
+      description: Upload a single file for conversion with specified format and quality
+      parameters:
+      - description: File to upload
+        in: formData
+        name: file
+        required: true
+        type: file
+      - description: Output format (e.g., mp4, webm, avi)
+        example: mp4
+        in: formData
+        name: output_format
+        required: true
+        type: string
+      - description: Quality (low, medium, high)
+        enum:
+        - low
+        - medium
+        - high
+        example: medium
+        in: formData
+        name: quality
+        required: true
+        type: string
+      - description: Additional conversion options (key=value pairs)
+        in: formData
+        name: options
+        type: string
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/handler.UploadResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+      summary: Upload file for conversion
+      tags:
+      - upload
+  /api/upload/chunk:
+    post:
+      consumes:
+      - multipart/form-data
+      description: Upload a single chunk of a file during chunked upload process
+      parameters:
+      - description: Task ID from initiate response
+        in: formData
+        name: task_id
+        required: true
+        type: string
+      - description: Chunk number (0-based)
+        in: formData
+        name: chunk_number
+        required: true
+        type: integer
+      - description: Total number of chunks
+        in: formData
+        name: total_chunks
+        required: true
+        type: integer
+      - description: MD5 hash of the chunk for verification
+        in: formData
+        name: chunk_hash
+        type: string
+      - description: Chunk data
+        in: formData
+        name: chunk
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler.UploadChunkResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+      summary: Upload a file chunk
+      tags:
+      - upload
+  /api/upload/complete:
+    post:
+      consumes:
+      - application/json
+      description: Complete a chunked upload and start the conversion process
+      parameters:
+      - description: Complete upload request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.CompleteUploadRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler.CompleteUploadResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+      summary: Complete chunked upload
+      tags:
+      - upload
+  /api/upload/initiate:
+    post:
+      consumes:
+      - application/json
+      description: Initialize a chunked file upload session for large files
+      parameters:
+      - description: Chunked upload initiation request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.InitiateChunkedUploadRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/handler.InitiateChunkedUploadResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+      summary: Initiate chunked upload
+      tags:
+      - upload
+securityDefinitions:
+  Bearer:
+    description: Type "Bearer" followed by a space and JWT token.
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

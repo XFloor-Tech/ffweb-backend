@@ -1,4 +1,4 @@
-.PHONY: help run build test clean migrate-up migrate-down docker-up docker-down
+.PHONY: help run build test clean migrate-up migrate-down docker-up docker-down swag
 
 help: ## Показать помощь
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
@@ -37,4 +37,7 @@ lint: ## Запустить линтер
 
 fmt: ## Форматировать код
 	go fmt ./...
+
+swag: ## Сгенерировать Swagger документацию
+	swag init -g cmd/api/main.go -o docs
 

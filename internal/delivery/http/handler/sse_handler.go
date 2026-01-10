@@ -26,6 +26,16 @@ func NewSSEHandler(conversionService conversion.Service, eventBus conversion.Eve
 }
 
 // StreamEvents обрабатывает GET /api/events/:id
+// @Summary Stream task events
+// @Description Subscribe to Server-Sent Events for real-time task progress updates
+// @Tags events
+// @Accept json
+// @Produce text/event-stream
+// @Param id path string true "Task ID" example("550e8400-e29b-41d4-a716-446655440000")
+// @Success 200 {string} string "Event stream"
+// @Failure 400 {object} ErrorResponse
+// @Failure 404 {object} ErrorResponse
+// @Router /api/events/{id} [get]
 func (h *SSEHandler) StreamEvents(c *gin.Context) {
 	taskIDStr := c.Param("id")
 	taskID, err := uuid.Parse(taskIDStr)
