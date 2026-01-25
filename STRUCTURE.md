@@ -54,6 +54,8 @@ ffweb-backend/
 │   │   │   ├── service.go
 │   │   │   ├── interfaces.go
 │   │   │   └── errors.go
+│   │   ├── cleanup/            # Очистка старых файлов и задач
+│   │   │   └── service.go
 │   │   └── upload/             # Логика загрузки
 │   │       └── service.go
 │   │
@@ -93,7 +95,8 @@ ffweb-backend/
 │
 ├── .env.example                # Пример конфигурации
 ├── .gitignore
-├── docker-compose.yml          # PostgreSQL для разработки
+├── docker-compose.yml          # Production stack (backend + PostgreSQL)
+├── docker-compose.dev.yml      # PostgreSQL для разработки (+ adminer)
 ├── go.mod
 ├── Makefile                    # Утилиты для разработки
 └── README.md
@@ -121,6 +124,7 @@ ffweb-backend/
 - **Зависимости**: Domain Layer, Repository Layer
 - **Модули**:
   - `conversion/` - Логика конвертации файлов
+  - `cleanup/` - Очистка старых задач и файлов
   - `upload/` - Логика загрузки файлов
 
 ### 4. Infrastructure Layer (`internal/infrastructure/`)
@@ -161,7 +165,7 @@ ffweb-backend/
 
 ## Технологии
 
-- **Go 1.21+**
+- **Go 1.23+**
 - **Gin** - HTTP веб-фреймворк
 - **GORM** - ORM для работы с БД
 - **PostgreSQL** - База данных
