@@ -1,4 +1,4 @@
-basePath: /api
+basePath: /
 definitions:
   handler.CancelTaskResponse:
     properties:
@@ -55,6 +55,10 @@ definitions:
       file_name:
         example: video.mov
         type: string
+      options:
+        additionalProperties:
+          type: string
+        type: object
       output_format:
         example: mp4
         type: string
@@ -147,6 +151,23 @@ info:
   title: FFWeb Backend API
   version: "1.0"
 paths:
+  /health:
+    get:
+      consumes:
+      - application/json
+      description: Check if the API is running
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Health check
+      tags:
+      - health
   /api/download/{id}:
     get:
       consumes:
