@@ -61,9 +61,25 @@ func parseUploadOptionsFromMultipart(c *gin.Context) (map[string]string, error) 
 	if vals := c.Request.MultipartForm.Value["options"]; len(vals) > 0 {
 		raw := strings.TrimSpace(vals[0])
 		if raw != "" {
-			var m map[string]string
-			if err := json.Unmarshal([]byte(raw), &m); err != nil {
+			var rawMap map[string]interface{}
+			if err := json.Unmarshal([]byte(raw), &rawMap); err != nil {
 				return nil, fmt.Errorf("invalid options json: %w", err)
+			}
+			m := make(map[string]string, len(rawMap))
+			for key, val := range rawMap {
+				switch v := val.(type) {
+				case string:
+					m[key] = v
+				case float64, bool, int, int64, uint64:
+					m[key] = fmt.Sprint(v)
+				case nil:
+					continue
+				default:
+					return nil, fmt.Errorf("invalid options value for %q", key)
+				}
+			}
+			if len(m) == 0 {
+				return nil, nil
 			}
 			return m, nil
 		}

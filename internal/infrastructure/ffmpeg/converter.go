@@ -1,6 +1,7 @@
 package ffmpeg
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"os/exec"
@@ -40,6 +41,8 @@ func (c *Converter) Convert(ctx context.Context, task *domain.Task, progressCall
 
 	// Запускаем FFmpeg
 	cmd := exec.CommandContext(ctx, c.ffmpegPath, args...)
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
 
 	// TODO: Реализовать отслеживание прогресса через парсинг вывода FFmpeg
 	// Для простоты сейчас просто вызываем callback с фиксированными значениями
@@ -50,6 +53,10 @@ func (c *Converter) Convert(ctx context.Context, task *domain.Task, progressCall
 	}()
 
 	if err := cmd.Run(); err != nil {
+		errText := strings.TrimSpace(stderr.String())
+		if errText != "" {
+			return "", fmt.Errorf("ошибка FFmpeg: %w: %s", err, errText)
+		}
 		return "", fmt.Errorf("ошибка FFmpeg: %w", err)
 	}
 
@@ -77,6 +84,9 @@ func (c *Converter) buildFFmpegArgs(inputPath, outputPath string, format domain.
 
 	// Добавляем дополнительные опции
 	for key, value := range format.Options {
+		if key == "sample_fmt" && !isPCMOutputFormat(format.OutputFormat) {
+			continue
+		}
 		args = append(args, fmt.Sprintf("-%s", key), value)
 	}
 
@@ -84,6 +94,10 @@ func (c *Converter) buildFFmpegArgs(inputPath, outputPath string, format domain.
 	args = append(args, outputPath)
 
 	return args
+}
+
+func isPCMOutputFormat(outputFormat string) bool {
+	return strings.ToLower(strings.TrimSpace(outputFormat)) == "pcm"
 }
 
 // generateOutputFileName генерирует имя выходного файла
