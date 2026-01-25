@@ -95,9 +95,9 @@ func Load() (*Config, error) {
 			LogLevel:    getEnv("LOG_LEVEL", "debug"),
 		},
 		Cleanup: CleanupConfig{
-			Interval:        getEnvDuration("CLEANUP_INTERVAL", time.Hour),                 // 1 час
-			IncompleteAfter: getEnvDuration("CLEANUP_INCOMPLETE_AFTER", 24*time.Hour),      // 24 часа
-			CompletedAfter:  getEnvDuration("CLEANUP_COMPLETED_AFTER", 7*24*time.Hour),     // 7 дней
+			Interval:        getEnvDuration("CLEANUP_INTERVAL", time.Hour),             // 1 час
+			IncompleteAfter: getEnvDuration("CLEANUP_INCOMPLETE_AFTER", 24*time.Hour),  // 24 часа
+			CompletedAfter:  getEnvDuration("CLEANUP_COMPLETED_AFTER", 7*24*time.Hour), // 7 дней
 		},
 	}
 

@@ -103,4 +103,3 @@ func (h *SSEHandler) sendSSEEvent(w io.Writer, event interface{}) {
 	data, _ := json.Marshal(event)
 	fmt.Fprintf(w, "data: %s\n\n", data)
 }
-

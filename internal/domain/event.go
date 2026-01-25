@@ -15,9 +15,8 @@ type ProgressEvent struct {
 type EventType string
 
 const (
-	EventTypeProgress EventType = "progress"
-	EventTypeComplete EventType = "complete"
-	EventTypeError    EventType = "error"
+	EventTypeProgress  EventType = "progress"
+	EventTypeComplete  EventType = "complete"
+	EventTypeError     EventType = "error"
 	EventTypeCancelled EventType = "cancelled"
 )
-

@@ -9,6 +9,7 @@ curl http://localhost:8080/health
 ```
 
 Ответ:
+
 ```json
 {
   "status": "ok"
@@ -18,6 +19,7 @@ curl http://localhost:8080/health
 ## 2. Обычная загрузка файла
 
 ### Запрос
+
 ```bash
 curl -X POST http://localhost:8080/api/upload \
   -F "file=@./test_video.mp4" \
@@ -32,11 +34,11 @@ curl -X POST http://localhost:8080/api/upload \
   -F "file=@./test_video.mp4" \
   -F "output_format=mp3" \
   -F "quality=high" \
-  -F "options[threads]=4" \
-  -F "options[b]=192k"
+  -F 'options={"threads":"4","b":"192k"}'
 ```
 
 ### Ответ
+
 ```json
 {
   "task_id": "550e8400-e29b-41d4-a716-446655440000",
@@ -47,8 +49,9 @@ curl -X POST http://localhost:8080/api/upload \
 ## 3. Чанкованная загрузка (для больших файлов)
 
 ### Шаг 1: Инициация
+
 ```bash
-curl -X POST http://localhost:8080/api/upload/initiate \
+curl -X POST http://localhost:8080/api/upload/chunk/initiate \
   -H "Content-Type: application/json" \
   -d '{
     "file_name": "big_video.mov",
@@ -63,6 +66,7 @@ curl -X POST http://localhost:8080/api/upload/initiate \
 ```
 
 Ответ:
+
 ```json
 {
   "task_id": "550e8400-e29b-41d4-a716-446655440000",
@@ -72,6 +76,7 @@ curl -X POST http://localhost:8080/api/upload/initiate \
 ```
 
 ### Шаг 2: Загрузка чанков (повторить для каждого чанка)
+
 ```bash
 # Чанк 0
 curl -X POST http://localhost:8080/api/upload/chunk \
@@ -91,6 +96,7 @@ curl -X POST http://localhost:8080/api/upload/chunk \
 ```
 
 Ответ:
+
 ```json
 {
   "message": "Чанк загружен",
@@ -100,8 +106,9 @@ curl -X POST http://localhost:8080/api/upload/chunk \
 ```
 
 ### Шаг 3: Завершение загрузки
+
 ```bash
-curl -X POST http://localhost:8080/api/upload/complete \
+curl -X POST http://localhost:8080/api/upload/chunk/complete \
   -H "Content-Type: application/json" \
   -d '{
     "task_id": "550e8400-e29b-41d4-a716-446655440000",
@@ -115,6 +122,7 @@ curl -X POST http://localhost:8080/api/upload/complete \
 Примечание: `output_format` и `quality` обязательны по валидации, фактический формат и `options` берутся из шага инициации.
 
 Ответ:
+
 ```json
 {
   "message": "Загрузка завершена, начата конвертация",
@@ -129,6 +137,7 @@ curl http://localhost:8080/api/task/550e8400-e29b-41d4-a716-446655440000
 ```
 
 Ответ:
+
 ```json
 {
   "id": "550e8400-e29b-41d4-a716-446655440000",
@@ -154,6 +163,7 @@ curl -N http://localhost:8080/api/events/550e8400-e29b-41d4-a716-446655440000
 ```
 
 Ответ (stream):
+
 ```
 data: {"task_id":"550e8400-e29b-41d4-a716-446655440000","status":"processing","progress":0,"message":"Начата конвертация"}
 
@@ -167,6 +177,7 @@ data: {"task_id":"550e8400-e29b-41d4-a716-446655440000","status":"completed","pr
 ```
 
 ### JavaScript пример для SSE
+
 ```javascript
 const taskId = "550e8400-e29b-41d4-a716-446655440000";
 const eventSource = new EventSource(`http://localhost:8080/api/events/${taskId}`);
@@ -175,7 +186,7 @@ eventSource.onmessage = (event) => {
   const data = JSON.parse(event.data);
   console.log('Progress:', data.progress, '%');
   console.log('Status:', data.status);
-  
+
   if (data.status === 'completed') {
     eventSource.close();
     console.log('Конвертация завершена!');
@@ -197,6 +208,7 @@ curl -O -J http://localhost:8080/api/download/550e8400-e29b-41d4-a716-4466554400
 Это скачает файл с оригинальным именем.
 
 ### Альтернатива с wget
+
 ```bash
 wget --content-disposition http://localhost:8080/api/download/550e8400-e29b-41d4-a716-446655440000
 ```
@@ -208,6 +220,7 @@ curl -X DELETE http://localhost:8080/api/task/550e8400-e29b-41d4-a716-4466554400
 ```
 
 Ответ:
+
 ```json
 {
   "message": "Задача отменена"
@@ -217,6 +230,7 @@ curl -X DELETE http://localhost:8080/api/task/550e8400-e29b-41d4-a716-4466554400
 ## 8. Комплексный пример: Загрузка и конвертация с отслеживанием
 
 ### Bash скрипт
+
 ```bash
 #!/bin/bash
 
@@ -238,7 +252,7 @@ curl -N "http://localhost:8080/api/events/$TASK_ID" | while read line; do
     PROGRESS=$(echo ${line:5} | jq -r '.progress')
     STATUS=$(echo ${line:5} | jq -r '.status')
     echo "[$STATUS] Прогресс: $PROGRESS%"
-    
+
     if [[ "$STATUS" == "completed" ]]; then
       break
     fi
@@ -266,7 +280,7 @@ def upload_file(file_path, output_format='mp4', quality='medium'):
         'output_format': output_format,
         'quality': quality
     }
-    
+
     response = requests.post(url, files=files, data=data)
     return response.json()
 
@@ -275,11 +289,11 @@ def watch_progress(task_id):
     url = f'http://localhost:8080/api/events/{task_id}'
     response = requests.get(url, stream=True)
     client = sseclient.SSEClient(response)
-    
+
     for event in client.events():
         data = json.loads(event.data)
         print(f"[{data['status']}] Progress: {data['progress']}%")
-        
+
         if data['status'] in ['completed', 'failed', 'cancelled']:
             break
 
@@ -287,7 +301,7 @@ def watch_progress(task_id):
 def download_file(task_id, output_path):
     url = f'http://localhost:8080/api/download/{task_id}'
     response = requests.get(url)
-    
+
     with open(output_path, 'wb') as f:
         f.write(response.content)
 
@@ -297,10 +311,10 @@ if __name__ == '__main__':
     result = upload_file('video.mp4', 'mp3', 'high')
     task_id = result['task_id']
     print(f"Task ID: {task_id}")
-    
+
     # Отслеживаем
     watch_progress(task_id)
-    
+
     # Скачиваем
     download_file(task_id, 'output.mp3')
     print("Done!")
@@ -313,10 +327,12 @@ if __name__ == '__main__':
 Создайте новую коллекцию в Postman со следующими запросами:
 
 1. **Health Check**
+
    - Method: GET
    - URL: `{{base_url}}/health`
 
 2. **Upload File**
+
    - Method: POST
    - URL: `{{base_url}}/api/upload`
    - Body: form-data
@@ -325,10 +341,12 @@ if __name__ == '__main__':
      - quality: high
 
 3. **Get Task Status**
+
    - Method: GET
    - URL: `{{base_url}}/api/task/{{task_id}}`
 
 4. **Cancel Task**
+
    - Method: DELETE
    - URL: `{{base_url}}/api/task/{{task_id}}`
 
@@ -337,6 +355,7 @@ if __name__ == '__main__':
    - URL: `{{base_url}}/api/download/{{task_id}}`
 
 Environment Variables:
+
 - `base_url`: http://localhost:8080
 - `task_id`: (set from response)
 
@@ -345,13 +364,15 @@ Environment Variables:
 Форматы и кодеки определяются установленным FFmpeg и его сборкой. Ниже — популярные примеры.
 
 ### Видео форматы
+
 - mp4, mov, avi, mkv, webm, flv, wmv, mpeg
 
 ### Аудио форматы
+
 - mp3, wav, flac, aac, ogg, m4a, wma
 
 ### Уровни качества
+
 - `low` - низкое качество, быстрая конвертация
 - `medium` - среднее качество (по умолчанию)
 - `high` - высокое качество, медленная конвертация
-

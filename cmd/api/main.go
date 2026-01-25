@@ -142,9 +142,9 @@ func main() {
 	// Запускаем cleanup worker в фоне
 	cleanupCtx, cleanupCancel := context.WithCancel(context.Background())
 	defer cleanupCancel()
-	
+
 	go cleanupService.StartCleanupWorker(cleanupCtx, cfg.Cleanup.Interval)
-	log.Infof("Cleanup worker запущен (интервал: %v, незавершенные: >%v, завершенные: >%v)", 
+	log.Infof("Cleanup worker запущен (интервал: %v, незавершенные: >%v, завершенные: >%v)",
 		cfg.Cleanup.Interval, cfg.Cleanup.IncompleteAfter, cfg.Cleanup.CompletedAfter)
 
 	// Настраиваем роутер
@@ -200,4 +200,3 @@ func main() {
 
 	log.Info("Сервер остановлен")
 }
-

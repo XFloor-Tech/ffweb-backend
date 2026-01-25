@@ -20,12 +20,12 @@
 - [+] healt check
 
 ### Chunked Upload Flow
-- [ ] POST /api/upload/initiate creates new task with uploading status
+- [ ] POST /api/upload/chunk/initiate creates new task with uploading status
 - [ ] Returns task_id and total_chunks
 - [ ] POST /api/upload/chunk accepts individual chunks
 - [ ] Chunks are stored correctly
 - [ ] All chunks can be uploaded (0 to total_chunks-1)
-- [ ] POST /api/upload/complete assembles chunks and starts conversion
+- [ ] POST /api/upload/chunk/complete assembles chunks and starts conversion
 - [ ] Conversion completes successfully
 - [ ] Final output file is correct
 

@@ -92,4 +92,3 @@ func (c *Converter) generateOutputFileName(originalName, format string) string {
 	name := strings.TrimSuffix(originalName, filepath.Ext(originalName))
 	return fmt.Sprintf("%s.%s", name, format)
 }
-

@@ -81,4 +81,3 @@ func (e *MemoryEventBus) CloseAll() {
 	}
 	e.subscribers = make(map[uuid.UUID][]chan domain.ProgressEvent)
 }
-

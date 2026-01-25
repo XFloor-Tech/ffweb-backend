@@ -62,4 +62,3 @@ func (r *postgresTaskRepository) UpdateProgress(ctx context.Context, id uuid.UUI
 		Where("id = ?", id).
 		Update("progress", progress).Error
 }
-

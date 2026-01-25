@@ -24,32 +24,6 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
-        "/health": {
-            "get": {
-                "description": "Check if the API is running",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "health"
-                ],
-                "summary": "Health check",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    }
-                }
-            }
-        },
         "/api/download/{id}": {
             "get": {
                 "description": "Download the converted file when the conversion is complete",
@@ -232,7 +206,7 @@ const docTemplate = `{
             "post": {
                 "description": "Upload a single file for conversion with specified format and quality",
                 "consumes": [
-                    "multipart/form-data"
+                    "application/json"
                 ],
                 "produces": [
                     "application/json"
@@ -243,38 +217,13 @@ const docTemplate = `{
                 "summary": "Upload file for conversion",
                 "parameters": [
                     {
-                        "type": "file",
-                        "description": "File to upload",
-                        "name": "file",
-                        "in": "formData",
-                        "required": true
-                    },
-                    {
-                        "type": "string",
-                        "example": "mp4",
-                        "description": "Output format (e.g., mp4, webm, avi)",
-                        "name": "output_format",
-                        "in": "formData",
-                        "required": true
-                    },
-                    {
-                        "enum": [
-                            "low",
-                            "medium",
-                            "high"
-                        ],
-                        "type": "string",
-                        "example": "medium",
-                        "description": "Quality (low, medium, high)",
-                        "name": "quality",
-                        "in": "formData",
-                        "required": true
-                    },
-                    {
-                        "type": "string",
-                        "description": "Additional conversion options (key=value pairs)",
-                        "name": "options",
-                        "in": "formData"
+                        "description": "Upload request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handler.UploadRequest"
+                        }
                     }
                 ],
                 "responses": {
@@ -370,7 +319,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/api/upload/complete": {
+        "/api/upload/chunk/complete": {
             "post": {
                 "description": "Complete a chunked upload and start the conversion process",
                 "consumes": [
@@ -416,7 +365,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/api/upload/initiate": {
+        "/api/upload/chunk/initiate": {
             "post": {
                 "description": "Initialize a chunked file upload session for large files",
                 "consumes": [
@@ -487,12 +436,6 @@ const docTemplate = `{
                     "type": "string",
                     "example": "video.mov"
                 },
-                "options": {
-                    "type": "object",
-                    "additionalProperties": {
-                        "type": "string"
-                    }
-                },
                 "output_format": {
                     "type": "string",
                     "example": "mp4"
@@ -512,7 +455,8 @@ const docTemplate = `{
                 },
                 "total_chunks": {
                     "type": "integer",
-                    "minimum": 1
+                    "minimum": 1,
+                    "example": 5
                 }
             }
         },
@@ -552,6 +496,12 @@ const docTemplate = `{
                     "type": "string",
                     "example": "video.mov"
                 },
+                "options": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
                 "output_format": {
                     "type": "string",
                     "example": "mp4"
@@ -567,7 +517,8 @@ const docTemplate = `{
                 },
                 "total_chunks": {
                     "type": "integer",
-                    "minimum": 1
+                    "minimum": 1,
+                    "example": 5
                 }
             }
         },
@@ -583,7 +534,8 @@ const docTemplate = `{
                     "example": "550e8400-e29b-41d4-a716-446655440000"
                 },
                 "total_chunks": {
-                    "type": "integer"
+                    "type": "integer",
+                    "example": 5
                 }
             }
         },
@@ -628,14 +580,54 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "chunk_number": {
-                    "type": "integer"
+                    "type": "integer",
+                    "example": 0
                 },
                 "message": {
                     "type": "string",
                     "example": "Чанк загружен"
                 },
                 "total_chunks": {
-                    "type": "integer"
+                    "type": "integer",
+                    "example": 5
+                }
+            }
+        },
+        "handler.UploadRequest": {
+            "type": "object",
+            "required": [
+                "file_base64",
+                "file_name",
+                "output_format",
+                "quality"
+            ],
+            "properties": {
+                "file_base64": {
+                    "type": "string",
+                    "example": "BASE64_ENCODED_DATA"
+                },
+                "file_name": {
+                    "type": "string",
+                    "example": "video.mov"
+                },
+                "options": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
+                "output_format": {
+                    "type": "string",
+                    "example": "mp4"
+                },
+                "quality": {
+                    "type": "string",
+                    "enum": [
+                        "low",
+                        "medium",
+                        "high"
+                    ],
+                    "example": "medium"
                 }
             }
         },

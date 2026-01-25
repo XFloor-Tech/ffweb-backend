@@ -25,6 +25,7 @@ definitions:
         example: 550e8400-e29b-41d4-a716-446655440000
         type: string
       total_chunks:
+        example: 5
         minimum: 1
         type: integer
     required:
@@ -70,6 +71,7 @@ definitions:
         example: medium
         type: string
       total_chunks:
+        example: 5
         minimum: 1
         type: integer
     required:
@@ -87,6 +89,7 @@ definitions:
         example: 550e8400-e29b-41d4-a716-446655440000
         type: string
       total_chunks:
+        example: 5
         type: integer
     type: object
   handler.Task:
@@ -119,12 +122,42 @@ definitions:
   handler.UploadChunkResponse:
     properties:
       chunk_number:
+        example: 0
         type: integer
       message:
         example: Чанк загружен
         type: string
       total_chunks:
+        example: 5
         type: integer
+    type: object
+  handler.UploadRequest:
+    properties:
+      file_base64:
+        example: BASE64_ENCODED_DATA
+        type: string
+      file_name:
+        example: video.mov
+        type: string
+      options:
+        additionalProperties:
+          type: string
+        type: object
+      output_format:
+        example: mp4
+        type: string
+      quality:
+        enum:
+        - low
+        - medium
+        - high
+        example: medium
+        type: string
+    required:
+    - file_base64
+    - file_name
+    - output_format
+    - quality
     type: object
   handler.UploadResponse:
     description: Response after successful file upload
@@ -151,23 +184,6 @@ info:
   title: FFWeb Backend API
   version: "1.0"
 paths:
-  /health:
-    get:
-      consumes:
-      - application/json
-      description: Check if the API is running
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-      summary: Health check
-      tags:
-      - health
   /api/download/{id}:
     get:
       consumes:
@@ -290,34 +306,15 @@ paths:
   /api/upload:
     post:
       consumes:
-      - multipart/form-data
+      - application/json
       description: Upload a single file for conversion with specified format and quality
       parameters:
-      - description: File to upload
-        in: formData
-        name: file
+      - description: Upload request
+        in: body
+        name: request
         required: true
-        type: file
-      - description: Output format (e.g., mp4, webm, avi)
-        example: mp4
-        in: formData
-        name: output_format
-        required: true
-        type: string
-      - description: Quality (low, medium, high)
-        enum:
-        - low
-        - medium
-        - high
-        example: medium
-        in: formData
-        name: quality
-        required: true
-        type: string
-      - description: Additional conversion options (key=value pairs)
-        in: formData
-        name: options
-        type: string
+        schema:
+          $ref: '#/definitions/handler.UploadRequest'
       produces:
       - application/json
       responses:
@@ -384,7 +381,7 @@ paths:
       summary: Upload a file chunk
       tags:
       - upload
-  /api/upload/complete:
+  /api/upload/chunk/complete:
     post:
       consumes:
       - application/json
@@ -414,7 +411,7 @@ paths:
       summary: Complete chunked upload
       tags:
       - upload
-  /api/upload/initiate:
+  /api/upload/chunk/initiate:
     post:
       consumes:
       - application/json

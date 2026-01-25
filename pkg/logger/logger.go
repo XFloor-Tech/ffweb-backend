@@ -50,4 +50,3 @@ func (l *Logger) Debug(v ...interface{}) {
 func (l *Logger) Debugf(format string, v ...interface{}) {
 	l.debugLogger.Printf(format, v...)
 }
-

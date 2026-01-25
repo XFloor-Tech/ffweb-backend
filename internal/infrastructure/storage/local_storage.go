@@ -77,7 +77,7 @@ func (s *LocalStorage) MergeChunks(ctx context.Context, taskID uuid.UUID, totalC
 	// Объединяем чанки
 	for i := 0; i < totalChunks; i++ {
 		chunkPath := filepath.Join(chunkDir, fmt.Sprintf("chunk_%d", i))
-		
+
 		chunkData, err := os.ReadFile(chunkPath)
 		if err != nil {
 			return "", fmt.Errorf("не удалось прочитать чанк %d: %w", i, err)
@@ -128,4 +128,3 @@ func (s *LocalStorage) ReadFile(filePath string) ([]byte, error) {
 func (s *LocalStorage) OpenFile(filePath string) (io.ReadCloser, error) {
 	return os.Open(filePath)
 }
-

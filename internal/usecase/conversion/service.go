@@ -28,11 +28,11 @@ type Service interface {
 }
 
 type service struct {
-	taskRepo   repository.TaskRepository
-	chunkRepo  repository.ChunkRepository
-	converter  Converter
-	storage    StorageService
-	eventBus   EventBus
+	taskRepo  repository.TaskRepository
+	chunkRepo repository.ChunkRepository
+	converter Converter
+	storage   StorageService
+	eventBus  EventBus
 }
 
 // NewService создает новый экземпляр сервиса конвертации
@@ -174,4 +174,3 @@ func (s *service) processConversion(ctx context.Context, task *domain.Task) {
 		Message:  "Конвертация завершена",
 	})
 }
-

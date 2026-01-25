@@ -54,9 +54,9 @@ func (r *Router) Setup() *gin.Engine {
 	{
 		// Upload endpoints
 		api.POST("/upload", r.uploadHandler.Upload)
-		api.POST("/upload/initiate", r.uploadHandler.InitiateChunkedUpload)
+		api.POST("/upload/chunk/initiate", r.uploadHandler.InitiateChunkedUpload)
 		api.POST("/upload/chunk", r.uploadHandler.UploadChunk)
-		api.POST("/upload/complete", r.uploadHandler.CompleteUpload)
+		api.POST("/upload/chunk/complete", r.uploadHandler.CompleteUpload)
 
 		// Task endpoints
 		api.GET("/task/:id", r.taskHandler.GetTask)
@@ -71,4 +71,3 @@ func (r *Router) Setup() *gin.Engine {
 
 	return router
 }
-

@@ -105,6 +105,7 @@ ffweb-backend/
 ## Слои архитектуры
 
 ### 1. Domain Layer (`internal/domain/`)
+
 - **Назначение**: Содержит бизнес-модели и правила
 - **Зависимости**: Нет зависимостей от других слоев
 - **Файлы**:
@@ -113,6 +114,7 @@ ffweb-backend/
   - `event.go` - События прогресса
 
 ### 2. Repository Layer (`internal/repository/`)
+
 - **Назначение**: Определяет интерфейсы для доступа к данным
 - **Зависимости**: Domain Layer
 - **Файлы**:
@@ -120,6 +122,7 @@ ffweb-backend/
   - `chunk_repository.go` - Интерфейс для работы с чанками
 
 ### 3. Use Case Layer (`internal/usecase/`)
+
 - **Назначение**: Содержит бизнес-логику приложения
 - **Зависимости**: Domain Layer, Repository Layer
 - **Модули**:
@@ -128,6 +131,7 @@ ffweb-backend/
   - `upload/` - Логика загрузки файлов
 
 ### 4. Infrastructure Layer (`internal/infrastructure/`)
+
 - **Назначение**: Реализация внешних зависимостей
 - **Зависимости**: Domain Layer, Repository Layer
 - **Модули**:
@@ -137,6 +141,7 @@ ffweb-backend/
   - `ffmpeg/` - FFmpeg конвертер
 
 ### 5. Delivery Layer (`internal/delivery/`)
+
 - **Назначение**: HTTP API для взаимодействия с клиентами
 - **Зависимости**: Use Case Layer
 - **Компоненты**:
@@ -147,20 +152,24 @@ ffweb-backend/
 ## API Эндпоинты
 
 ### Загрузка файлов
+
 - `POST /api/upload` - Загрузить файл целиком
-- `POST /api/upload/initiate` - Инициировать чанкованную загрузку
+- `POST /api/upload/chunk/initiate` - Инициировать чанкованную загрузку
 - `POST /api/upload/chunk` - Загрузить чанк файла
-- `POST /api/upload/complete` - Завершить чанкованную загрузку
+- `POST /api/upload/chunk/complete` - Завершить чанкованную загрузку
 
 ### Управление задачами
+
 - `GET /api/task/:id` - Получить статус задачи
 - `DELETE /api/task/:id` - Отменить задачу
 
 ### События и скачивание
+
 - `GET /api/events/:id` - SSE поток прогресса задачи
 - `GET /api/download/:id` - Скачать готовый файл
 
 ### Служебные
+
 - `GET /health` - Health check
 
 ## Технологии
@@ -174,21 +183,25 @@ ffweb-backend/
 ## Запуск
 
 1. Установите зависимости:
+
 ```bash
 make deps
 ```
 
 2. Запустите PostgreSQL:
+
 ```bash
 make docker-up
 ```
 
 3. Создайте `.env` файл:
+
 ```bash
 cp .env.example .env
 ```
 
 4. Запустите приложение:
+
 ```bash
 make run
 ```
@@ -208,4 +221,3 @@ main.go → creates Infrastructure → injects into Use Cases → injects into H
 ```
 
 Все зависимости идут от внешних слоев к внутренним (к Domain).
-

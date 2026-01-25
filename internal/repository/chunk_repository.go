@@ -27,4 +27,3 @@ type ChunkRepository interface {
 	// CountUploadedChunks подсчитывает загруженные чанки
 	CountUploadedChunks(ctx context.Context, taskID uuid.UUID) (int, error)
 }
-

@@ -91,4 +91,3 @@ func (h *DownloadHandler) Download(c *gin.Context) {
 	// Отправляем файл с реальным размером из файловой системы
 	c.DataFromReader(http.StatusOK, fileInfo.Size(), "application/octet-stream", file, nil)
 }
-

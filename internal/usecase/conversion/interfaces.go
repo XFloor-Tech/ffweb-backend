@@ -42,4 +42,3 @@ type EventBus interface {
 	// Unsubscribe отписывается от событий задачи
 	Unsubscribe(taskID uuid.UUID, ch <-chan domain.ProgressEvent)
 }
-

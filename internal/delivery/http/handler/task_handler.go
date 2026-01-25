@@ -91,4 +91,3 @@ func (h *TaskHandler) CancelTask(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{"message": "Задача отменена"})
 }
-
