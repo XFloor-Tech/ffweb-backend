@@ -26,11 +26,11 @@ type Service interface {
 }
 
 type service struct {
-	taskRepo     repository.TaskRepository
-	chunkRepo    repository.ChunkRepository
-	storage      conversion.StorageService
-	convService  conversion.Service
-	maxFileSize  int64
+	taskRepo    repository.TaskRepository
+	chunkRepo   repository.ChunkRepository
+	storage     conversion.StorageService
+	convService conversion.Service
+	maxFileSize int64
 }
 
 // NewService создает новый экземпляр сервиса загрузки
@@ -174,4 +174,3 @@ func (s *service) CompleteChunkedUpload(ctx context.Context, req domain.ChunkCom
 	// Запускаем конвертацию
 	return s.convService.StartConversion(ctx, task.ID)
 }
-

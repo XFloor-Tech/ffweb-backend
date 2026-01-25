@@ -13,12 +13,12 @@ import (
 type TaskStatus string
 
 const (
-	TaskStatusPending    TaskStatus = "pending"     // Ожидает обработки
-	TaskStatusUploading  TaskStatus = "uploading"   // Идет загрузка
-	TaskStatusProcessing TaskStatus = "processing"  // В процессе конвертации
-	TaskStatusCompleted  TaskStatus = "completed"   // Завершено успешно
-	TaskStatusFailed     TaskStatus = "failed"      // Ошибка
-	TaskStatusCancelled  TaskStatus = "cancelled"   // Отменено
+	TaskStatusPending    TaskStatus = "pending"    // Ожидает обработки
+	TaskStatusUploading  TaskStatus = "uploading"  // Идет загрузка
+	TaskStatusProcessing TaskStatus = "processing" // В процессе конвертации
+	TaskStatusCompleted  TaskStatus = "completed"  // Завершено успешно
+	TaskStatusFailed     TaskStatus = "failed"     // Ошибка
+	TaskStatusCancelled  TaskStatus = "cancelled"  // Отменено
 )
 
 // ConversionFormat представляет формат конвертации
@@ -86,4 +86,3 @@ func (t *Task) CanBeCancelled() bool {
 		t.Status == TaskStatusUploading ||
 		t.Status == TaskStatusProcessing
 }
-

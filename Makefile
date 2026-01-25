@@ -1,4 +1,4 @@
-.PHONY: help run build test clean deps docker-up docker-down docker-logs docker-build docker-dev docker-prod
+.PHONY: help run build test clean deps docker-up docker-down docker-logs docker-build docker-dev docker-prod swag
 
 help: ## Показать помощь
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
@@ -27,6 +27,9 @@ lint: ## Запустить линтер
 
 fmt: ## Форматировать код
 	go fmt ./...
+
+swag: ## Сгенерировать Swagger документацию
+	swag init -g cmd/api/main.go -o docs
 
 # Docker команды для разработки
 docker-dev: ## Запустить только PostgreSQL для разработки

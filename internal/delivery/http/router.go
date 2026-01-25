@@ -38,6 +38,13 @@ func (r *Router) Setup() *gin.Engine {
 	router.Use(middleware.ErrorHandler())
 
 	// Health check
+	// @Summary Health check
+	// @Description Check if the API is running
+	// @Tags health
+	// @Accept json
+	// @Produce json
+	// @Success 200 {object} map[string]string
+	// @Router /health [get]
 	router.GET("/health", func(c *gin.Context) {
 		c.JSON(200, gin.H{"status": "ok"})
 	})
@@ -47,9 +54,9 @@ func (r *Router) Setup() *gin.Engine {
 	{
 		// Upload endpoints
 		api.POST("/upload", r.uploadHandler.Upload)
-		api.POST("/upload/initiate", r.uploadHandler.InitiateChunkedUpload)
+		api.POST("/upload/chunk/initiate", r.uploadHandler.InitiateChunkedUpload)
 		api.POST("/upload/chunk", r.uploadHandler.UploadChunk)
-		api.POST("/upload/complete", r.uploadHandler.CompleteUpload)
+		api.POST("/upload/chunk/complete", r.uploadHandler.CompleteUpload)
 
 		// Task endpoints
 		api.GET("/task/:id", r.taskHandler.GetTask)
@@ -64,4 +71,3 @@ func (r *Router) Setup() *gin.Engine {
 
 	return router
 }
-

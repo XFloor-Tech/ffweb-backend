@@ -14,7 +14,7 @@ func ErrorHandler() gin.HandlerFunc {
 		// Проверяем есть ли ошибки
 		if len(c.Errors) > 0 {
 			err := c.Errors.Last()
-			
+
 			// Логируем ошибку
 			// TODO: Добавить настоящий логгер
 
@@ -25,4 +25,3 @@ func ErrorHandler() gin.HandlerFunc {
 		}
 	}
 }
-

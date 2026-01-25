@@ -30,4 +30,3 @@ type TaskRepository interface {
 	// UpdateProgress обновляет прогресс задачи
 	UpdateProgress(ctx context.Context, id uuid.UUID, progress float64) error
 }
-

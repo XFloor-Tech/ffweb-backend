@@ -21,4 +21,3 @@ var (
 	// ErrChunkMismatch возвращается при несоответствии чанков
 	ErrChunkMismatch = errors.New("несоответствие чанков")
 )
-

@@ -9,21 +9,23 @@
 - [ ] Server starts without errors on configured port
 
 ### Simple Upload Flow
-- [ ] POST /api/upload with valid file succeeds
-- [ ] Returns valid task_id in response
-- [ ] File is saved to upload directory
+- [+] POST /api/upload with valid file succeeds
+- [+] Returns valid task_id in response
+- [+] File is saved to upload directory
 - [ ] Task status changes: pending → uploading → processing → completed
-- [ ] Output file is created in output directory
-- [ ] GET /api/task/:id returns correct task details
+- [+] Output file is created in output directory
+- [+] GET /api/task/:id returns correct task details
 - [ ] Download endpoint returns converted file
+- [ ] Cancel task
+- [+] healt check
 
 ### Chunked Upload Flow
-- [ ] POST /api/upload/initiate creates new task with uploading status
+- [ ] POST /api/upload/chunk/initiate creates new task with uploading status
 - [ ] Returns task_id and total_chunks
 - [ ] POST /api/upload/chunk accepts individual chunks
 - [ ] Chunks are stored correctly
 - [ ] All chunks can be uploaded (0 to total_chunks-1)
-- [ ] POST /api/upload/complete assembles chunks and starts conversion
+- [ ] POST /api/upload/chunk/complete assembles chunks and starts conversion
 - [ ] Conversion completes successfully
 - [ ] Final output file is correct
 

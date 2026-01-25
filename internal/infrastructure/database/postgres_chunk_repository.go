@@ -60,4 +60,3 @@ func (r *postgresChunkRepository) CountUploadedChunks(ctx context.Context, taskI
 	}
 	return int(count), nil
 }
-

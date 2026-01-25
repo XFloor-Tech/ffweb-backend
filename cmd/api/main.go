@@ -19,7 +19,31 @@ import (
 	"github.com/ffweb/backend/internal/usecase/upload"
 	"github.com/ffweb/backend/pkg/config"
 	"github.com/ffweb/backend/pkg/logger"
+
+	_ "github.com/ffweb/backend/docs" // Swagger docs
+	swaggerFiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
 )
+
+// @title           FFWeb Backend API
+// @version         1.0
+// @description     FFmpeg file conversion API with support for chunked uploads and real-time progress tracking
+// @termsOfService  http://swagger.io/terms/
+
+// @contact.name   API Support
+// @contact.url    http://www.swagger.io/support
+// @contact.email  support@swagger.io
+
+// @license.name  Apache 2.0
+// @license.url   http://www.apache.org/licenses/LICENSE-2.0.html
+
+// @host      localhost:8080
+// @BasePath  /
+
+// @securityDefinitions.apikey Bearer
+// @in header
+// @name Authorization
+// @description Type "Bearer" followed by a space and JWT token.
 
 func main() {
 	// Инициализируем логгер
@@ -118,9 +142,9 @@ func main() {
 	// Запускаем cleanup worker в фоне
 	cleanupCtx, cleanupCancel := context.WithCancel(context.Background())
 	defer cleanupCancel()
-	
+
 	go cleanupService.StartCleanupWorker(cleanupCtx, cfg.Cleanup.Interval)
-	log.Infof("Cleanup worker запущен (интервал: %v, незавершенные: >%v, завершенные: >%v)", 
+	log.Infof("Cleanup worker запущен (интервал: %v, незавершенные: >%v, завершенные: >%v)",
 		cfg.Cleanup.Interval, cfg.Cleanup.IncompleteAfter, cfg.Cleanup.CompletedAfter)
 
 	// Настраиваем роутер
@@ -133,6 +157,9 @@ func main() {
 
 	engine := router.Setup()
 	log.Info("Роутер настроен")
+
+	// Swagger route
+	engine.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
 	// Настраиваем HTTP сервер
 	srv := &http.Server{
@@ -173,4 +200,3 @@ func main() {
 
 	log.Info("Сервер остановлен")
 }
-

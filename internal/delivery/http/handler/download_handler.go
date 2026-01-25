@@ -26,6 +26,17 @@ func NewDownloadHandler(conversionService conversion.Service, storage *storage.L
 }
 
 // Download обрабатывает GET /api/download/:id
+// @Summary Download converted file
+// @Description Download the converted file when the conversion is complete
+// @Tags download
+// @Accept json
+// @Produce application/octet-stream
+// @Param id path string true "Task ID" example("550e8400-e29b-41d4-a716-446655440000")
+// @Success 200 {file} file "Converted file"
+// @Failure 400 {object} ErrorResponse
+// @Failure 404 {object} ErrorResponse
+// @Failure 500 {object} ErrorResponse
+// @Router /api/download/{id} [get]
 func (h *DownloadHandler) Download(c *gin.Context) {
 	taskIDStr := c.Param("id")
 	taskID, err := uuid.Parse(taskIDStr)
@@ -80,4 +91,3 @@ func (h *DownloadHandler) Download(c *gin.Context) {
 	// Отправляем файл с реальным размером из файловой системы
 	c.DataFromReader(http.StatusOK, fileInfo.Size(), "application/octet-stream", file, nil)
 }
-

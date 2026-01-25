@@ -43,4 +43,3 @@ func RunMigrations(db *gorm.DB) error {
 		&domain.Chunk{},
 	)
 }
-
