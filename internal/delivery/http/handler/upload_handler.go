@@ -261,6 +261,7 @@ type InitiateChunkedUploadRequest struct {
 	TotalChunks  int    `json:"total_chunks" binding:"required,min=1" example:5`
 	OutputFormat string `json:"output_format" binding:"required" example:"mp4"`
 	Quality      string `json:"quality" binding:"required,oneof=low medium high" example:"medium"`
+	Options      map[string]string `json:"options"`
 }
 
 // InitiateChunkedUploadResponse represents the response for initiating chunked upload
@@ -291,6 +292,7 @@ func (h *UploadHandler) InitiateChunkedUpload(c *gin.Context) {
 	format := domain.ConversionFormat{
 		OutputFormat: req.OutputFormat,
 		Quality:      req.Quality,
+		Options:      req.Options,
 	}
 
 	task, err := h.uploadService.InitiateChunkedUpload(c.Request.Context(), req.FileName, req.TotalChunks, format)

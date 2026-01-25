@@ -54,7 +54,11 @@ curl -X POST http://localhost:8080/api/upload/initiate \
     "file_name": "big_video.mov",
     "total_chunks": 5,
     "output_format": "mp4",
-    "quality": "medium"
+    "quality": "medium",
+    "options": {
+      "threads": "4",
+      "b": "192k"
+    }
   }'
 ```
 
@@ -108,7 +112,7 @@ curl -X POST http://localhost:8080/api/upload/complete \
   }'
 ```
 
-Примечание: `output_format` и `quality` обязательны по валидации, фактический формат берется из шага инициации.
+Примечание: `output_format` и `quality` обязательны по валидации, фактический формат и `options` берутся из шага инициации.
 
 Ответ:
 ```json
