@@ -25,6 +25,17 @@ curl -X POST http://localhost:8080/api/upload \
   -F "quality=high"
 ```
 
+Дополнительно можно передать опции FFmpeg как map:
+
+```bash
+curl -X POST http://localhost:8080/api/upload \
+  -F "file=@./test_video.mp4" \
+  -F "output_format=mp3" \
+  -F "quality=high" \
+  -F "options[threads]=4" \
+  -F "options[b]=192k"
+```
+
 ### Ответ
 ```json
 {
@@ -91,9 +102,13 @@ curl -X POST http://localhost:8080/api/upload/complete \
   -d '{
     "task_id": "550e8400-e29b-41d4-a716-446655440000",
     "total_chunks": 5,
-    "file_name": "big_video.mov"
+    "file_name": "big_video.mov",
+    "output_format": "mp4",
+    "quality": "medium"
   }'
 ```
+
+Примечание: `output_format` и `quality` обязательны по валидации, фактический формат берется из шага инициации.
 
 Ответ:
 ```json
@@ -322,6 +337,8 @@ Environment Variables:
 - `task_id`: (set from response)
 
 ## Поддерживаемые форматы
+
+Форматы и кодеки определяются установленным FFmpeg и его сборкой. Ниже — популярные примеры.
 
 ### Видео форматы
 - mp4, mov, avi, mkv, webm, flv, wmv, mpeg

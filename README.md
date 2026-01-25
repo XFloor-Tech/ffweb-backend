@@ -12,7 +12,7 @@ FFWeb Frontend: https://github.com/XFloor-Tech/ffweb-frontend
 
 This project uses FFmpeg as an **external dependency**.
 
-FFmpeg is executed via the [`ffmpeg-go`](https://github.com/u2takey/ffmpeg-go) library, which is a pure-Go wrapper around the FFmpeg CLI.  
+FFmpeg is executed directly via the CLI from Go (`exec.CommandContext`).
 FFmpeg must be installed and available in the runtime environment.
 
 This project does not bundle, modify, or link against FFmpeg libraries.
@@ -23,7 +23,7 @@ This project does not bundle, modify, or link against FFmpeg libraries.
 
 ### Требования
 
-- Go 1.21+
+- Go 1.23+
 - PostgreSQL 15+
 - FFmpeg
 - Make (опционально)
@@ -48,9 +48,9 @@ go mod download
 3. Запустите PostgreSQL (через Docker):
 
 ```bash
-make docker-up
+make docker-dev
 # или
-docker-compose up -d
+docker-compose -f docker-compose.dev.yml up -d
 ```
 
 4. Создайте файл конфигурации:
@@ -90,8 +90,10 @@ make build         # Собрать бинарник
 make test          # Запустить тесты
 make clean         # Очистить бинарники и кеш
 make deps          # Установить зависимости
-make docker-up     # Запустить PostgreSQL в Docker
-make docker-down   # Остановить Docker контейнеры
+make docker-dev    # Запустить PostgreSQL (dev)
+make docker-dev-down # Остановить dev окружение
+make docker-prod   # Запустить production stack
+make docker-down   # Остановить все Docker контейнеры
 make fmt           # Форматировать код
 ```
 
@@ -121,6 +123,15 @@ CHUNK_SIZE=10485760         # 10MB
 # FFmpeg
 FFMPEG_PATH=/usr/bin/ffmpeg
 FFMPEG_THREADS=4
+
+# App
+ENV=development
+LOG_LEVEL=debug
+
+# Cleanup
+CLEANUP_INTERVAL=1h
+CLEANUP_INCOMPLETE_AFTER=24h
+CLEANUP_COMPLETED_AFTER=168h
 ```
 
 ---
