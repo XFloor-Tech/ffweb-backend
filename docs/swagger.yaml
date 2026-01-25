@@ -306,15 +306,32 @@ paths:
   /api/upload:
     post:
       consumes:
-      - application/json
+      - multipart/form-data
       description: Upload a single file for conversion with specified format and quality
       parameters:
-      - description: Upload request
-        in: body
-        name: request
+      - description: File to upload
+        in: formData
+        name: file
         required: true
-        schema:
-          $ref: '#/definitions/handler.UploadRequest'
+        type: file
+      - description: Output format (e.g., mp4, webm, avi)
+        in: formData
+        name: output_format
+        required: true
+        type: string
+      - description: Quality (low, medium, high)
+        enum:
+        - low
+        - medium
+        - high
+        in: formData
+        name: quality
+        required: true
+        type: string
+      - description: Additional conversion options as JSON object string
+        in: formData
+        name: options
+        type: string
       produces:
       - application/json
       responses:

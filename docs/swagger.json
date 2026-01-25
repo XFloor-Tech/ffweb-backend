@@ -200,7 +200,7 @@
             "post": {
                 "description": "Upload a single file for conversion with specified format and quality",
                 "consumes": [
-                    "application/json"
+                    "multipart/form-data"
                 ],
                 "produces": [
                     "application/json"
@@ -211,13 +211,36 @@
                 "summary": "Upload file for conversion",
                 "parameters": [
                     {
-                        "description": "Upload request",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/handler.UploadRequest"
-                        }
+                        "type": "file",
+                        "description": "File to upload",
+                        "name": "file",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Output format (e.g., mp4, webm, avi)",
+                        "name": "output_format",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "enum": [
+                            "low",
+                            "medium",
+                            "high"
+                        ],
+                        "description": "Quality (low, medium, high)",
+                        "name": "quality",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Additional conversion options as JSON object string",
+                        "name": "options",
+                        "in": "formData"
                     }
                 ],
                 "responses": {
